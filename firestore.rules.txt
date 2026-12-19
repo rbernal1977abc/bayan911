@@ -5,7 +5,6 @@ service cloud.firestore {
     function udoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function hasUser() { return signed() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isAdmin() { return hasUser() && udoc().role in ['master','operator'] && udoc().active == true; }
-    function isResp() { return hasUser() && udoc().role == 'responder' && udoc().active == true; }
     function onTicket() { return signed() && (resource.data.citizenUid == request.auth.uid || request.auth.uid in resource.data.responderUids); }
 
     match /users/{uid} {
@@ -31,8 +30,7 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signed() && resource.data.responderUid == request.auth.uid);
     }
-    match /alerts/{id}   { allow read: if signed(); allow write: if isAdmin(); }
-    match /settings/{id} { allow read: if signed(); allow write: if isAdmin(); }
+    match /alerts/{id} { allow read: if signed(); allow write: if isAdmin(); }
     match /notes/{id} {
       allow create: if signed();
       allow read, update, delete: if signed() && (resource.data.uid == request.auth.uid || isAdmin());
