@@ -1,46 +1,61 @@
 # Bayan911 · Batangas — Emergency Operations Platform
 
-Three separate apps, one live Firebase database. No demo data — everything is real.
+**One self-contained `index.html`. No asset folder, no build step, no dependencies.**
+That is why it loads: nothing external can 404 or truncate.
 
-| File | Who | Device |
+| URL | Interface | Device |
 |---|---|---|
-| `index.html` | **Admin / EOC** — receives all emergencies, dispatches tickets | Desktop |
-| `citizen.html` | **Citizens** — self-register, report with GPS | Mobile |
-| `responder.html` | **Responders** — receive tickets, stream location | Mobile + tablet |
+| `index.html` | **Admin / EOC console** | Desktop |
+| `citizen.html` → `index.html#citizen` | **Citizen app** | Mobile |
+| `responder.html` → `index.html#responder` | **Responder app** | Mobile + tablet |
 
-## 1 · Firebase (free Spark plan)
+Each interface renders its own chrome — no admin navigation appears on the citizen or responder apps.
+
+## Upload
+Drop these six files into your GitHub repo root. Nothing else is required.
+
+## Deploy
+Vercel ▸ Add New ▸ Project ▸ import repo ▸ Framework **Other** ▸ Build command **empty** ▸
+Output directory **empty** ▸ Deploy. GPS requires HTTPS, which Vercel provides.
+
+## Sign in
+**Master admin — `admin` / `admin123`.** Available immediately in local mode.
+
+## Go live on Firebase (free Spark plan)
 1. console.firebase.google.com → **Add project**.
 2. **Authentication ▸ Sign-in method** → enable **Email/Password**.
 3. **Firestore Database** → Create database → production mode → `asia-southeast1`.
 4. Firestore **Rules** → paste `firestore.rules` → **Publish**.
-5. Project settings ▸ **Your apps** ▸ Web app → copy the config into `assets/config.js`.
-6. **Authentication ▸ Settings ▸ Authorized domains** → add `your-app.vercel.app`.
+5. Project settings ▸ Your apps ▸ **Web app** → copy the config.
+6. In the app, click the **LOCAL LIVE** chip (top bar) → paste config → **CONNECT & RELOAD**.
+7. Sign-in screen → **CREATE MASTER IN FIREBASE** (once).
+8. **Authentication ▸ Settings ▸ Authorized domains** → add your `*.vercel.app` domain.
 
-## 2 · Master admin
-Open `index.html` → **CREATE MASTER ADMINISTRATOR** → sign in with **admin / admin123**.
-Change the password in Setup or Firebase Console after first login.
+Until then the app runs in **local live mode** — fully functional, syncing across tabs on the
+same device, with an on-screen activation code instead of a real email.
 
-## 3 · Accounts
-- **Citizens** create their own account in `citizen.html` and verify by email link.
-- **Operators & responders** are created by the admin in **Accounts ▸ Create staff account**.
-  They sign in on the **Admin portal** (`index.html`); responders are auto-routed to `responder.html`.
-- Link each responder account to a unit in **Units ▸ Manage ▸ Linked responder account**.
+## Accounts
+- **Operators & responders** — created by the admin in **Accounts ▸ Create staff account**.
+  They sign in on the Admin portal; responders are routed to the Responder app automatically.
+- **Citizens** — self-register in the Citizen app. Firebase mode emails a verification link.
+- Link each responder to a unit: **Units ▸ Manage ▸ Linked responder account**.
 
-## 4 · The live loop
-1. Citizen taps **REPORT** → locks **GPS** and drops a draggable **incident pin** → sends.
-2. Admin **Tickets** shows it instantly with both coordinates and accuracy → **Verify**.
-3. **Dispatch · CAD** → **Dispatch nearest** → the ticket, with exact coordinates, is pushed to the responder.
-4. Responder **JOB** shows distance, compass bearing, ETA, scene map, Google Maps navigation, and a 150 m geofenced arrival check.
-5. Responder streams **GPS to admin** continuously while on duty; admin sees units moving on the map.
-6. Responder and citizen can message each other; every status change notifies the citizen.
+## The live loop
+1. Citizen locks **GPS** and drops a draggable **incident pin** — both are sent, so you can
+   report an incident from a safe place.
+2. Admin **Tickets** shows both coordinates and accuracy → **Verify**.
+3. **Dispatch · CAD** → **Dispatch nearest** → the ticket and its exact coordinates are pushed
+   to the responder.
+4. Responder **JOB**: live distance, compass bearing, ETA, scene map, Google Maps navigation,
+   copy coordinates, and a 150 m geofenced arrival check.
+5. Responder streams **GPS to admin** while on duty; units move live on the admin map.
+6. Citizen and responder message each other; every status change notifies the citizen.
 7. **Resolve** clears units and closes the ticket.
 
-## 5 · Deploy
-Push to GitHub → Vercel ▸ **Add New Project** → import repo →
-Framework **Other**, Build command **empty**, Output directory **empty** → Deploy.
-GPS requires HTTPS, which Vercel provides.
+No demo records are seeded. **Setup ▸ Diagnostics ▸ Send test ticket** writes one real ticket
+through the same pipeline so you can verify the flow, then delete it from Tickets.
 
-## 6 · APK first, iOS later
+## APK first, iOS later
 ```bash
 npm i -D @capacitor/cli && npm i @capacitor/core @capacitor/geolocation
 npx cap init Bayan911 ph.microbiz.bayan911 --web-dir=.
