@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="theme-color" content="#070A10"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><title>Bayan911 · Citizen Safety App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/core.css"><style>:root{--ac:#17C8E8;--ac2:#3D7DFF}</style></head><body>
+<div id="app"><div class="boot"><div class="bc"><div class="ring"></div><h1 style="text-align:center;font-size:20px">Starting Citizen App…</h1></div></div></div>
+<script src="assets/config.js"></script><script src="assets/core.js"></script>
+<script>
+(function(){"use strict";var B=window.B911,$=B.$,$$=B.$$,e=B.esc,I=B.I,G=B;
+var TAB="home",MAPS=[],AST="login",D={type:"flood",sev:"high",muni:"",brgy:"",desc:"",media:null,pin:null,gps:null,acc:null},W=null,DR=null;
+function P(){return B.prov()}function ok(){var s=B.state();return s.kind==="citizen"&&s.profile&&s.profile.verified}
+function km(){MAPS.forEach(function(m){try{m.destroy()}catch(x){}});MAPS=[]}
+function mt(h,o){if(!h)return null;var m=B.map(h,o);MAPS.push(m);return m}
+function pl(k,m){var v=m[k]||{l:k,c:"#A2B6CB"};return '<span class="pill" style="color:'+v.c+";border-color:"+v.c+"55;background:"+v.c+'14"><span class="pd"></span>'+v.l+"</span>"}
+function tc(t,z){z=z||32;var v=G.TY[t]||G.TY.rescue;return '<div class="tic" style="width:'+z+"px;height:"+z+"px;color:"+v.c+";border-color:"+v.c+"55;background:"+v.c+'14">'+I(v.i)+"</div>"}
+function mine(){return B.all("tickets").filter(function(t){return t.citizenUid===B.state().user.uid}).sort(function(a,b){return b.createdAt-a.createdAt})}
+function myAlerts(){var p=B.state().profile;return B.all("alerts").filter(function(a){return a.active&&(a.area==="Province-wide"||a.area===p.municipality)}).sort(function(a,b){return b.createdAt-a.createdAt})}
+function render(){km();var s=B.state();
+if(s.status==="boot"||s.status==="connecting"){$("#app").innerHTML='<div class="boot"><div class="bc"><div class="mark"><div class="lg">'+I("shield","lg")+'</div><div><div class="wm">BAYAN<b>911</b></div><div class="sb">CITIZEN SAFETY APP</div></div></div><div class="ring"></div><h1 style="text-align:center;font-size:20px">Connecting…</h1></div></div>';return}
+if(s.status==="setup"||s.status==="error"){$("#app").innerHTML='<div class="boot"><div class="bc"><div class="mark"><div class="lg">'+I("shield","lg")+'</div><div><div class="wm">BAYAN<b>911</b></div><div class="sb">CITIZEN SAFETY APP</div></div></div><h1>System not yet connected</h1><div class="lead">The Provincial EOC has not finished connecting Bayan911 to its live database. Please check back shortly, or call the emergency hotline now.</div><a class="btn sos blk" href="tel:'+e(String(P().hotline).replace(/\D/g,""))+'">'+I("phone")+"CALL "+e(P().hotline)+'</a><div class="afoot">EOC staff: open <a href="index.html">index.html</a> to complete setup.</div></div></div>';return}
+if(!ok()){$("#app").innerHTML=auth(s);bAuth();return}
+var p=s.profile;
+$("#app").innerHTML='<header class="top"><div class="brand"><div class="lg">'+I("shield","lg")+'</div><div><div class="wm">BAYAN<b>911</b></div><div class="sb">'+e(P().name.toUpperCase())+' · CITIZEN</div></div></div><div class="sp"></div><div class="conn"><span class="pd"></span>LIVE</div><button class="tb on" data-a="snd" id="snd">'+I("vol")+'</button><button class="tb" data-a="nt">'+I("bell")+'<span class="nbd z" id="nb">0</span></button><button class="tb" data-a="out">'+I("out")+'</button></header><div class="app"><div class="abar"><div class="av">'+B.ini(p.name)+'</div><div class="wh"><b>'+e(p.name)+'</b><span>'+e(p.municipality||P().name)+(p.barangay?" · "+e(p.barangay):"")+'</span></div><button class="tb" data-a="nt">'+I("bell")+'</button></div><div class="abody" id="body"></div><div class="tabs">'+
+[["home","home","HOME"],["report","siren","REPORT"],["status","list","MY REPORTS"],["alerts","mega","ALERTS"],["profile","user","PROFILE"]].map(function(t){return '<button data-a="tab" data-id="'+t[0]+'" class="'+(TAB===t[0]?"act":"")+'">'+I(t[1])+t[2]+(t[0]==="alerts"?'<span class="tnb hide" id="ab">0</span>':"")+"</button>"}).join("")+"</div></div>";
+$("#body").innerHTML=V[TAB]();paint();after()}
+function paint(){var n=B.all("notes").filter(function(x){return!x.read}).length,b=$("#nb");if(b){b.textContent=n;b.classList.toggle("z",!n)}
+var a=$("#ab");if(a){var c=myAlerts().length;a.textContent=c;a.classList.toggle("hide",!c)}}
+function auth(s){var body;
+if(AST==="login")body='<div class="atabs"><button class="act" data-a="ast" data-id="login">SIGN IN</button><button data-a="ast" data-id="reg">REGISTER</button></div><h2>'+I("lock")+'Citizen sign in</h2><div class="sub">Bayan911 Citizen Safety App · '+e(P().name)+'</div><div id="ae"></div><form id="fl"><div class="fl"><label>Email</label><input name="em" type="email" required placeholder="you@email.com" autocomplete="username"></div><div class="fl"><label>Password</label><div class="pww"><input name="pw" type="password" required placeholder="••••••••" autocomplete="current-password"><button type="button" id="pt">'+I("eye","sm")+'</button></div></div><button class="btn pri blk">'+I("out")+"SIGN IN</button></form>"+
+'<div class="afoot">No account? <a href="#" data-a="ast" data-id="reg">Register with email</a><br><a href="#" id="fg">Forgot password</a> · <a href="index.html">EOC portal</a></div>';
+else if(AST==="reg")body='<div class="atabs"><button data-a="ast" data-id="login">SIGN IN</button><button class="act" data-a="ast" data-id="reg">REGISTER</button></div><h2>'+I("user")+'Create your account</h2><div class="sub">Free. A verification link is emailed to activate your account.</div><div id="ae"></div><form id="fr"><div class="fl"><label>Full name *</label><input name="name" required placeholder="Juan Dela Cruz"></div><div class="arow"><div class="fl"><label>Mobile *</label><input name="ph" required inputmode="tel" placeholder="09171234567"></div><div class="fl"><label>Municipality *</label><select name="mu" required>'+B.PL.map(function(p){return "<option>"+e(p.name)+"</option>"}).join("")+'</select></div></div><div class="fl"><label>Barangay</label><input name="br" placeholder="Brgy. Pallocan"></div><div class="fl"><label>Email *</label><input name="em" type="email" required placeholder="you@email.com"></div><div class="arow"><div class="fl"><label>Password *</label><input name="pw" type="password" required minlength="8" placeholder="min 8"></div><div class="fl"><label>Confirm *</label><input name="cf" type="password" required minlength="8"></div></div><label class="ckb" style="margin:4px 0 12px"><span class="chk"><input type="checkbox" name="ag" required></span>I agree to the Data Privacy Act (RA 10173) terms.</label><button class="btn pri blk">'+I("mail")+"CREATE ACCOUNT</button></form>";
+else body='<h2>'+I("mail")+'Verify your email</h2><div class="sub">We sent a verification link to <b>'+e(s.user?s.user.email:"")+'</b>. Open it, then tap below. Reporting activates once verified.</div><div id="ae"></div><button class="btn pri blk" id="vc">'+I("check")+"I'VE VERIFIED — CONTINUE</button><button class=\"btn gh blk\" style=\"margin-top:9px\" id=\"rs\">"+I("send","sm")+"RESEND EMAIL</button><div class=\"afoot\"><a href=\"#\" id=\"so\">Sign out</a></div>";
+return '<div class="auth"><div class="acard"><div class="mark"><div class="lg">'+I("shield","lg")+'</div><div><div class="wm">BAYAN<b>911</b></div><div class="sb">'+e(P().agency.toUpperCase())+'</div></div></div>'+body+'<div class="afoot">© 2025–2026 Microbiz One Inc.</div></div></div>'}
+function ae(m){var b=$("#ae");if(b)b.innerHTML='<div class="err" style="margin-bottom:11px">'+I("alert","sm")+"<div>"+e(m)+"</div></div>"}
+function bAuth(){var fl=$("#fl"),fr=$("#fr"),pt=$("#pt");
+if(pt)pt.onclick=function(){fl.pw.type=fl.pw.type==="password"?"text":"password"};
+if(fl)fl.onsubmit=function(ev){ev.preventDefault();var d=new FormData(fl);B.signIn(String(d.get("em")),String(d.get("pw"))).then(function(){AST="login"}).catch(function(x){ae(x.message)})};
+if(fr)fr.onsubmit=function(ev){ev.preventDefault();var d=new FormData(fr);if(d.get("pw")!==d.get("cf"))return ae("Passwords do not match.");
+var b=this.querySelector("button[type=submit],.btn");b.disabled=true;
+B.signUp({name:String(d.get("name")).trim(),phone:String(d.get("ph")).trim(),municipality:d.get("mu"),barangay:String(d.get("br")).trim(),email:String(d.get("em")).trim(),password:String(d.get("pw"))})
+.then(function(){AST="verify";B.toast("Account created","Check your email to verify","success");render()}).catch(function(x){ae(x.message);b.disabled=false})};
+var vc=$("#vc");if(vc)vc.onclick=function(){this.disabled=true;var b=this;B.verified().then(function(){B.AF.p("ok");B.toast("Verified","Welcome to Bayan911","success");TAB="home";render()}).catch(function(x){ae(x.message);b.disabled=false})};
+var rs=$("#rs");if(rs)rs.onclick=function(){B.resend().then(function(){B.toast("Verification email sent","","success")}).catch(function(x){ae(x.message)})};
+var so=$("#so");if(so)so.onclick=function(ev){ev.preventDefault();AST="login";B.signOut()};
+var fg=$("#fg");if(fg)fg.onclick=function(ev){ev.preventDefault();B.modal("<h3>"+I("mail")+'Reset password</h3><div class="msub">A reset link is emailed to you.</div><form id="frs"><div class="fl"><label>Email</label><input name="e" type="email" required></div><div class="mf"><button type="button" class="btn gh" data-bx>Cancel</button><button class="btn pri">Send</button></div></form>');
+$("#frs").onsubmit=function(x){x.preventDefault();B.reset(String(new FormData(this).get("e"))).then(function(){B.closeModal();B.toast("Reset link sent","","success")}).catch(function(y){B.toast("Failed",y.message,"danger")})}}}
+var V={};
+V.home=function(){var t=mine(),a=t.filter(function(x){return x.status!=="dismissed"})[0],i=a,al=myAlerts();
+var h='<button class="sos" data-a="tab" data-id="report"><div class="si">'+I("siren","xl")+'</div><div style="flex:1;text-align:left"><b>I-REPORT ANG EMERGENCY</b><span>Send your GPS + pinned location to the EOC</span></div>'+I("cr","lg")+"</button>";
+if(al.length){var x=al[0],c=x.level==="Emergency"?"var(--ember)":x.level==="Warning"?"var(--sulfur)":"var(--lake)";
+h+='<div class="card ac" style="--ax:'+c+'"><b style="color:'+c+'">'+I("mega","sm")+e(x.level.toUpperCase())+" · "+e(x.area)+"</b><p>"+e(x.message)+'</p><div class="mt">'+B.rel(x.createdAt)+"</div></div>"}
+if(i){var st=["new","verified","dispatched","onscene","resolved"],si=st.indexOf(i.status);
+h+='<div class="card"><div class="ct">'+I("act")+'LATEST REPORT<span class="r">'+pl(i.status,G.ST)+'</span></div><div style="display:flex;gap:9px;align-items:flex-start">'+tc(i.type)+'<div style="flex:1"><b style="font-size:13px">'+e(i.title)+'</b><div class="mono" style="font-size:10px;color:var(--t3)">'+e(i.code)+" · "+e(i.municipality)+" · "+B.rel(i.createdAt)+"</div></div></div>"+
+'<div class="steps">'+st.map(function(s,k){return '<div class="stp '+(k<si?"dn":k===si?"nw":"")+'">'+G.ST[s].l+"</div>"}).join("")+"</div>"+
+'<div class="coord"><div class="cbox i"><span>INCIDENT PIN</span><b>'+i.location.lat.toFixed(5)+", "+i.location.lng.toFixed(5)+'</b></div><div class="cbox g"><span>YOUR GPS SENT</span><b>'+(i.citizenLocation?i.citizenLocation.lat.toFixed(5)+", "+i.citizenLocation.lng.toFixed(5):"not sent")+"</b></div></div>"+
+((i.units||[]).length?'<div class="note" style="margin-top:9px">'+I("truck","sm")+"<div><b>Responders assigned</b><br>"+i.units.map(function(u){var x2=B.get("units",u);return x2?x2.callsign:u}).join(", ")+" · "+G.ST[i.status].l+(i.responseMin?" · response "+i.responseMin+" min":"")+"</div></div>":"")+
+'<button class="btn sm gh blk" style="margin-top:9px" data-a="op" data-id="'+i.id+'">'+I("eye","sm")+"Timeline, map & messages</button></div>"}
+else h+='<div class="card"><div class="empty">'+I("shield","xl")+"<b>You're protected</b>No reports yet. Tap the red button to send an emergency with your exact location.</div></div>";
+h+='<div class="card"><div class="ct">'+I("phone")+'EMERGENCY HOTLINE</div><a class="btn sos blk" href="tel:'+e(String(P().hotline).replace(/\D/g,""))+'">'+I("phone")+"CALL "+e(P().hotline)+'</a><div style="font-size:10.5px;color:var(--t3);margin-top:7px;text-align:center">24/7 · '+e(P().agency)+'</div></div><div class="card"><div class="ct">'+I("info")+'PAALALA</div><div class="kvl"><div class="kvr"><span>Baha</span><b>Lumikas bago tumaas ang tubig</b></div><div class="kvr"><span>Sunog</span><b>Umalis agad, huwag bumalik</b></div><div class="kvr"><span>Taal</span><b>Iwasan ang Permanent Danger Zone</b></div></div></div>';
+return h};
+V.report=function(){var pg=D.pin?B.geo(D.pin[0],D.pin[1]):null,off=D.gps&&D.pin?B.km(D.gps,B.geo(D.pin[0],D.pin[1])):0;
+return '<div><h2 class="disp" style="font-size:21px;font-weight:700">NEW EMERGENCY REPORT</h2><div style="font-size:11.5px;color:var(--t3)">Your location reaches the EOC and the responding unit</div></div>'+
+'<div class="card"><div class="ct">'+I("siren")+'1 · URI NG EMERGENCY</div><div class="tg">'+Object.keys(G.TY).map(function(k){return '<button class="tbn '+(D.type===k?"act":"")+'" data-a="ty" data-id="'+k+'" style="--tc:'+G.TY[k].c+'">'+I(G.TY[k].i,"lg")+e(G.TY[k].l)+"</button>"}).join("")+"</div></div>"+
+'<div class="card"><div class="ct">'+I("alert")+'2 · GAANO KAGRABE</div><div class="seg">'+Object.keys(G.SV).map(function(k){return '<label style="--sc:'+G.SV[k].c+'"><input type="radio" name="sev" value="'+k+'" '+(D.sev===k?"checked":"")+'><span class="sg">'+G.SV[k].l+"</span></label>"}).join("")+"</div></div>"+
+'<div class="loc"><div class="ct" style="color:var(--lake)">'+I("gps")+'3 · LOCATION — IPADALA SA EOC</div><div class="locbar"><button class="btn sm '+(D.gps?"gr":"cy")+'" data-a="gps">'+I("gps","sm")+(D.gps?"GPS locked ±"+D.acc+"m":"Use my GPS location")+"</button>"+(D.gps?'<button class="btn sm gh" data-a="gx">'+I("x","sm")+"Clear</button>":"")+
+'<button class="btn sm gh" data-a="ph">'+I("pin","sm")+'Pin at my GPS</button><button class="btn sm gh" data-a="px">'+I("x","sm")+"Clear pin</button></div>"+
+'<div class="mw sm pick" id="pm"></div><div class="coord"><div class="cbox g"><span>YOUR POSITION (GPS)</span><b>'+(D.gps?D.gps.lat+", "+D.gps.lng:"— tap GPS —")+'</b></div><div class="cbox i"><span>INCIDENT LOCATION (PIN)</span><b>'+(pg?pg.lat+", "+pg.lng:"— tap the map —")+"</b></div></div>"+
+(D.gps&&D.pin&&off>.05?'<div style="margin-top:8px"><span class="off">'+I("alert","sm")+"Incident is "+off.toFixed(2)+" km from you — both sent</span></div>":"")+
+'<div class="fr" style="margin-top:10px"><div class="fl"><label>Municipality *</label><select id="rmu"><option value="">Select…</option>'+B.PL.map(function(p){return "<option "+(D.muni===p.name?"selected":"")+">"+e(p.name)+"</option>"}).join("")+'</select></div><div class="fl"><label>Barangay / landmark</label><input id="rbr" value="'+e(D.brgy)+'" placeholder="Brgy. Pallocan"></div></div>'+
+'<div class="note">'+I("info","sm")+"<div>Reporting from a safe place? Pin the <b>incident</b> where it is happening — the EOC and responder receive both your GPS and the incident pin.</div></div></div>"+
+'<div class="card"><div class="ct">'+I("chat")+'4 · ANONG NANGYAYARI</div><textarea id="rde" maxlength="400" placeholder="Ilarawan: may sugatan? ilang tao? delikado ba ang daan?">'+e(D.desc)+"</textarea></div>"+
+'<div class="card"><div class="ct">'+I("camera")+'5 · LARAWAN</div>'+(D.media?'<div class="pv"><img src="'+D.media.url+'" alt=""><button class="rm" data-a="mx">'+I("x","sm")+"</button></div>":'<label class="dz" for="rmd">'+I("ul","lg")+"<div><b>Attach a photo</b></div><div style=\"font-size:10.5px;margin-top:3px\">Camera opens on mobile</div></label><input id=\"rmd\" type=\"file\" accept=\"image/*\" capture=\"environment\" class=\"hide\">")+"</div>"+
+'<button class="btn sos blk" data-a="sb" style="padding:16px">'+I("send","lg")+"SEND TO EOC + RESPONDERS</button>"};
+V.status=function(){var t=mine();
+return '<div><h2 class="disp" style="font-size:21px;font-weight:700">MY REPORTS</h2><div style="font-size:11.5px;color:var(--t3)">'+t.length+" submitted · live response tracking</div></div>"+
+(t.length?t.map(function(x){var st=["new","verified","dispatched","onscene","resolved"],si=st.indexOf(x.status);
+return '<div class="card rc">'+(x.media?'<div class="md"><img src="'+x.media.url+'" alt=""><span class="mb">'+I("camera","sm")+"PHOTO · "+(x.citizenLocation?"GPS+PIN":"PIN")+"</span></div>":'<div class="md"><div class="ph">'+I(G.TY[x.type].i,"xl")+'</div><span class="mb">'+I("pin","sm")+(x.citizenLocation?"GPS+PIN":"PIN")+"</span></div>")+
+'<div class="rb"><div class="rw"><div class="av" style="background:'+G.TY[x.type].c+'">'+e(G.TY[x.type].l.slice(0,2))+'</div><div style="flex:1"><b>'+e(G.TY[x.type].l)+" · "+e(x.municipality)+'</b><span>'+e(x.code)+" · "+B.rel(x.createdAt)+"</span></div>"+pl(x.status,G.ST)+"</div>"+
+'<div class="rd">'+e(x.description)+'</div><div class="rl">'+I("pin","sm")+x.location.lat.toFixed(5)+", "+x.location.lng.toFixed(5)+"</div>"+
+'<div class="steps">'+st.map(function(s,k){return '<div class="stp '+(k<si?"dn":k===si?"nw":"")+'">'+G.ST[s].l+"</div>"}).join("")+"</div>"+
+((x.messages||[]).length?'<div class="note" style="margin-bottom:8px">'+I("chat","sm")+"<div>"+x.messages.length+" message(s) from responders</div></div>":"")+
+'<button class="btn sm gh blk" data-a="op" data-id="'+x.id+'">'+I("clock","sm")+"Timeline, map & messages</button></div></div>"}).join(""):'<div class="card"><div class="empty">'+I("camera","xl")+"<b>Wala ka pang report</b>Tap REPORT to send your first emergency with GPS.</div></div>")};
+V.alerts=function(){var al=B.all("alerts").sort(function(a,b){return b.createdAt-a.createdAt}),nt=B.all("notes").sort(function(a,b){return b.t-a.t});
+return '<div><h2 class="disp" style="font-size:21px;font-weight:700">ALERTS & UPDATES</h2><div style="font-size:11.5px;color:var(--t3)">Location-based advisories from the Provincial EOC</div></div>'+
+(al.length?al.map(function(a){var c=a.level==="Emergency"?"var(--ember)":a.level==="Warning"?"var(--sulfur)":"var(--lake)";
+return '<div class="card ac" style="--ax:'+c+'"><b style="color:'+c+'">'+I("mega","sm")+e(a.level.toUpperCase())+" · "+e(a.area)+(a.active?"":" · ENDED")+"</b><p>"+e(a.message)+'</p><div class="mt">'+B.ts(a.createdAt)+" · "+B.rel(a.createdAt)+"</div></div>"}).join(""):'<div class="card"><div class="empty">'+I("mega","xl")+"<b>No advisories</b>Alerts for your municipality appear here.</div></div>")+
+'<div class="card"><div class="ct">'+I("bell")+'NOTIFICATIONS<span class="r"><button class="btn xs gh" data-a="ra">Mark read</button></span></div>'+(nt.length?nt.slice(0,20).map(function(n){return '<div class="li" style="margin-bottom:7px;'+(n.read?"opacity:.6":"")+'"><div class="lt"><b>'+e(n.title)+"</b><p>"+e(n.body)+'</p><div class="mt">'+B.rel(n.t)+"</div></div></div>"}).join(""):'<div style="font-size:12px;color:var(--t3)">Wala pang notification.</div>')+"</div>"};
+V.profile=function(){var p=B.state().profile;
+return '<div><h2 class="disp" style="font-size:21px;font-weight:700">MY PROFILE</h2><div style="font-size:11.5px;color:var(--t3)">Data Privacy Act (RA 10173) protected</div></div>'+
+'<div class="card"><div class="ct">'+I("user")+'ACCOUNT</div><form id="fp"><div class="fl"><label>Full name</label><input name="name" value="'+e(p.name)+'" required></div><div class="arow"><div class="fl"><label>Mobile</label><input name="ph" value="'+e(p.phone)+'" required></div><div class="fl"><label>Email</label><input value="'+e(p.email)+'" disabled></div></div><div class="arow"><div class="fl"><label>Municipality</label><select name="mu">'+B.PL.map(function(x){return "<option "+(p.municipality===x.name?"selected":"")+">"+e(x.name)+"</option>"}).join("")+'</select></div><div class="fl"><label>Barangay</label><input name="br" value="'+e(p.barangay||"")+'"></div></div><button class="btn pri blk">'+I("check")+"SAVE PROFILE</button></form></div>"+
+'<div class="card"><div class="ct">'+I("gps")+'LIVE GPS TO EOC</div><div class="note">'+I("info","sm")+"<div>While enabled, your position streams to the EOC so dispatch can see you in real time during an active report.</div></div><button class=\"btn "+(W?"dg":"cy")+" blk\" style=\"margin-top:10px\" data-a=\"lw\">"+I("gps")+(W?"STOP LIVE GPS":"START LIVE GPS")+"</button>"+(p.liveAt?'<div class="mono" style="font-size:10px;color:var(--t3);margin-top:7px;text-align:center">last ping '+B.rel(p.liveAt)+" · ±"+(p.liveAcc||"?")+" m</div>":"")+"</div>"+
+'<div class="card"><div class="ct">'+I("shield")+'STATUS</div><div class="kvl"><div class="kvr"><span>Email verified</span><b style="color:var(--jade)">YES</b></div><div class="kvr"><span>Reports</span><b>'+mine().length+"</b></div></div></div>"+
+'<button class="btn dg blk" data-a="out">'+I("out")+"SIGN OUT</button>"};
+function after(){if(TAB==="report"){var m=mt($("#pm"),{pick:true,zoom:1.5,center:D.pin||B.xy(13.85,121.0),onPick:function(x,y){pin(x,y)},onPin:function(x,y){pin(x,y,true)}});dp(m)}
+if(TAB==="profile"){$("#fp").onsubmit=function(ev){ev.preventDefault();var d=new FormData(this);B.set("citizens",B.state().user.uid,{name:String(d.get("name")).trim(),phone:String(d.get("ph")).trim(),municipality:d.get("mu"),barangay:String(d.get("br")).trim()}).then(function(){B.toast("Profile saved","","success");render()})}}}
+function dp(m){if(m)m.render({tickets:[],units:[],citizens:[],pin:D.pin,gps:D.gps?B.xy(D.gps.lat,D.gps.lng):null,accR:D.acc?B.cl(D.acc/45,7,26):10})}
+function pin(x,y,live){D.pin=[x,y];var g=B.geo(x,y);D.muni=B.near(g.lat,g.lng);
+if(live){var s=$("#rmu");if(s)s.value=D.muni;dp(MAPS[MAPS.length-1]);return}
+B.AF.p("soft");B.toast("Location pinned",g.lat+", "+g.lng+" · "+D.muni,"info",null,2300);render()}
+function openT(id){var t=B.get("tickets",id);if(!t)return;DR=function(){openT(id)};
+var st=["new","verified","dispatched","onscene","resolved"],si=st.indexOf(t.status),ms=t.messages||[];
+B.drawer('<div class="dh">'+tc(t.type,42)+'<div class="dt"><span class="cd">'+e(t.code)+'</span><h3>'+e(t.title)+'</h3><div style="margin-top:6px">'+pl(t.status,G.ST)+'</div></div><button class="tb" data-a="dx">'+I("x")+'</button></div><div class="dbb"><div class="steps">'+st.map(function(s,k){return '<div class="stp '+(k<si?"dn":k===si?"nw":"")+'">'+G.ST[s].l+"</div>"}).join("")+"</div>"+
+'<p style="font-size:12.5px;color:var(--t2);line-height:1.6">'+e(t.description)+'</p><div class="coord"><div class="cbox i"><span>INCIDENT PIN</span><b>'+t.location.lat+", "+t.location.lng+'</b><em>'+e(t.barangay)+", "+e(t.municipality)+'</em></div><div class="cbox g"><span>YOUR GPS</span><b>'+(t.citizenLocation?t.citizenLocation.lat+", "+t.citizenLocation.lng:"not sent")+"</b></div></div>"+
+'<div class="mw sm" id="dm" style="margin-top:9px"></div>'+
+((t.units||[]).length?'<div class="note" style="margin-top:10px">'+I("truck","sm")+"<div><b>Responders</b><br>"+t.units.map(function(u){var x=B.get("units",u);return x?x.callsign+" ("+G.US[x.status].l+")":u}).join(", ")+(t.responseMin?"<br>Response "+t.responseMin+" min":"")+"</div></div>":"")+
+'<div class="dsec">MESSAGES · '+ms.length+"</div>"+(ms.length?ms.map(function(m){return '<div class="msg '+(m.role==="citizen"?"me":"them")+'"><b>'+e(m.from)+" · "+B.ts(m.t)+"</b>"+e(m.text)+"</div>"}).join(""):'<div style="font-size:11.5px;color:var(--t3)">No messages yet.</div>')+
+'<button class="btn sm cy blk" style="margin-top:9px" data-a="mg" data-id="'+t.id+'">'+I("chat","sm")+"Message EOC / responder</button>"+
+'<div class="dsec">TIMELINE</div><ul class="tl">'+(t.timeline||[]).slice().reverse().map(function(x){return "<li><b>"+B.ts(x.t)+" · "+e(x.by||"")+"</b>"+e(x.text)+"</li>"}).join("")+"</ul></div>"+
+'<div class="df"><a class="btn sm sos" href="tel:'+e(String(P().hotline).replace(/\D/g,""))+'">'+I("phone","sm")+'Hotline</a><button class="btn sm gh" data-a="dx" style="margin-left:auto">Close</button></div>');
+var h=$("#dm");if(h){var m=B.map(h,{mini:true,zoom:2.4,center:B.xy(t.location.lat,t.location.lng)});m.render({tickets:[],units:B.all("units").filter(function(u){return(t.units||[]).indexOf(u.id)>=0}),citizens:[],target:B.xy(t.location.lat,t.location.lng),gps:t.citizenLocation?B.xy(t.citizenLocation.lat,t.citizenLocation.lng):null})}}
+document.addEventListener("click",function(ev){if(ev.target.closest("input,select,textarea,label"))return;var t=ev.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,id=t.dataset.id;
+if(a==="tab"){TAB=id;render();return}
+if(a==="ast"){AST=id;render();return}
+if(a==="snd"){B.AF.on=!B.AF.on;t.classList.toggle("on",B.AF.on);t.innerHTML=I(B.AF.on?"vol":"volx");if(B.AF.on)B.AF.p("soft");return}
+if(a==="out"){if(W!=null){navigator.geolocation.clearWatch(W);W=null}B.signOut();return}
+if(a==="dx"){B.closeDrawer();return}
+if(a==="op"){openT(id);return}
+if(a==="nt"){TAB="alerts";render();return}
+if(a==="ra"){B.all("notes").filter(function(x){return!x.read}).forEach(function(x){B.set("notes",x.id,{read:true})});B.toast("All read","","success",null,1600);render();return}
+if(a==="ty"){D.type=id;render();return}
+if(a==="gps"){if(!navigator.geolocation)return B.toast("GPS unavailable","Pin on the map instead","warn");t.disabled=true;t.innerHTML=I("gps","sm")+"Locating…";
+navigator.geolocation.getCurrentPosition(function(p){D.gps={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};D.acc=Math.round(p.coords.accuracy);
+var x=B.xy(D.gps.lat,D.gps.lng);if(!D.pin){D.pin=x;D.muni=B.near(D.gps.lat,D.gps.lng)}B.AF.p("ok");B.toast("GPS locked","±"+D.acc+" m","success");render()},
+function(x){B.toast("GPS blocked",x.code===1?"Allow location permission, or pin on the map":"Signal unavailable — pin on the map","warn",null,5e3);render()},{enableHighAccuracy:true,timeout:1e4});return}
+if(a==="gx"){D.gps=null;D.acc=null;render();return}
+if(a==="ph"){if(!D.gps)return B.toast("No GPS lock","Tap GPS first","warn");D.pin=B.xy(D.gps.lat,D.gps.lng);D.muni=B.near(D.gps.lat,D.gps.lng);render();return}
+if(a==="px"){D.pin=null;render();return}
+if(a==="mx"){D.media=null;render();return}
+if(a==="lw"){if(W!=null){navigator.geolocation.clearWatch(W);W=null;B.toast("Live GPS stopped","","info");render();return}
+if(!navigator.geolocation)return B.toast("No GPS","","warn");
+W=navigator.geolocation.watchPosition(function(p){B.pushCitizen(p)},function(){W=null;B.toast("GPS blocked","Permission denied","warn");render()},{enableHighAccuracy:true,maximumAge:5e3,timeout:15e3});
+B.toast("Live GPS active","Streaming to EOC","success");render();return}
+if(a==="mg"){var tk=B.get("tickets",id);B.modal('<button class="mx" data-bx>'+I("x")+"</button><h3>"+I("chat")+'MESSAGE EOC</h3><div class="msub">'+e(tk.code)+' — delivered instantly.</div><form id="fm"><div class="fl"><label>Message *</label><textarea name="t" required maxlength="240" placeholder="May dagdag po na impormasyon…"></textarea></div><div class="mf"><button type="button" class="btn gh" data-bx>Cancel</button><button class="btn cy">'+I("send")+"SEND</button></div></form>");
+$("#fm").onsubmit=function(x){x.preventDefault();B.msg(id,String(new FormData(this).get("t")).trim()).then(function(){B.closeModal();B.AF.p("soft");B.toast("Message sent","","success");B.redraw()})};return}
+if(a==="sb"){if(!D.pin)return B.toast("Location required","Tap the map to pin, or use GPS","warn");
+if(!D.muni)return B.toast("Municipality required","","warn");
+if(!D.desc||D.desc.trim().length<8)return B.toast("Details required","Describe the situation (min 8 chars)","warn");
+t.disabled=true;t.innerHTML=I("send","lg")+"SENDING…";
+var g=B.geo(D.pin[0],D.pin[1]),p=B.state().profile;
+B.createTicket({type:D.type,severity:D.sev,municipality:D.muni,barangay:D.brgy||"Poblacion",title:G.TY[D.type].l+" — "+D.muni,description:D.desc.trim(),
+location:g,citizenLocation:D.gps?{lat:D.gps.lat,lng:D.gps.lng,accuracy:D.acc}:null,citizenUid:B.state().user.uid,citizenName:p.name,citizenPhone:p.phone,channel:"Citizen App",media:D.media})
+.then(function(x){B.AF.p("ok");D={type:"flood",sev:"high",muni:"",brgy:"",desc:"",media:null,pin:null,gps:null,acc:null};
+B.modal("<h3>"+I("check")+'REPORT SENT TO EOC</h3><div class="msub">Your location and details are with the Provincial EOC.</div><div class="cblk" style="text-align:center;font-size:19px;color:var(--lake);letter-spacing:.16em">'+e(x.code)+"</div>"+
+'<div class="coord"><div class="cbox i"><span>INCIDENT PIN SENT</span><b>'+g.lat+", "+g.lng+'</b></div><div class="cbox g"><span>YOUR GPS SENT</span><b>'+(x.citizenLocation?x.citizenLocation.lat+", "+x.citizenLocation.lng:"not provided")+"</b></div></div>"+
+'<div class="note" style="margin-top:11px">'+I("info","sm")+"<div>Responders receive these exact coordinates when dispatched. For life-threatening emergencies also call <b>"+e(P().hotline)+"</b>.</div></div>"+
+'<div class="mf"><a class="btn gh" href="tel:'+e(String(P().hotline).replace(/\D/g,""))+'">'+I("phone")+'Call</a><button class="btn pri" data-a="ga">'+I("list")+"Track my report</button></div>");render()})
+.catch(function(){t.disabled=false;t.innerHTML=I("send","lg")+"SEND TO EOC + RESPONDERS"});return}
+if(a==="ga"){B.closeModal();TAB="status";render();return}});
+document.addEventListener("input",function(ev){if(ev.target.id==="rbr")D.brgy=ev.target.value;if(ev.target.id==="rde")D.desc=ev.target.value});
+document.addEventListener("change",function(ev){var l=ev.target;
+if(l.name==="sev")D.sev=l.value;
+else if(l.id==="rmu"){D.muni=l.value;if(!D.pin&&l.value){var p=B.PL.find(function(x){return x.name===l.value});if(p){D.pin=B.xy(p.lat,p.lng);render()}}}
+else if(l.id==="rmd"){var f=l.files&&l.files[0];if(!f)return;B.toast("Processing photo","","info",null,1800);
+B.compress(f).then(function(m){D.media=m;render();B.toast("Photo attached","","success")}).catch(function(x){B.toast("Failed",x.message,"danger")})}});
+var pend=false;["tickets","alerts","notes","settings"].forEach(function(c){B.on(c,function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;if(!ok())return;paint();var ae2=document.activeElement;if(ae2&&/INPUT|TEXTAREA|SELECT/.test(ae2.tagName)&&$("#app").contains(ae2))return;render();B.redraw()})})});
+B.onState(render);B.init();
+})();
+</script></body></html>

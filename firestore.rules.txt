@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function udoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasUser() { return signed() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isAdmin() { return hasUser() && udoc().role in ['master','operator'] && udoc().active == true; }
+    function isResp() { return hasUser() && udoc().role == 'responder' && udoc().active == true; }
+    function onTicket() { return signed() && (resource.data.citizenUid == request.auth.uid || request.auth.uid in resource.data.responderUids); }
+
+    match /users/{uid} {
+      allow read: if signed();
+      allow create: if (signed() && request.auth.uid == uid) || isAdmin();
+      allow update: if isAdmin() || (signed() && request.auth.uid == uid && request.resource.data.role == resource.data.role && request.resource.data.active == resource.data.active);
+      allow delete: if isAdmin();
+    }
+    match /citizens/{uid} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == uid;
+      allow update: if isAdmin() || (signed() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+    match /tickets/{id} {
+      allow read: if isAdmin() || onTicket();
+      allow create: if isAdmin() || (signed() && request.resource.data.citizenUid == request.auth.uid);
+      allow update: if isAdmin() || onTicket();
+      allow delete: if isAdmin();
+    }
+    match /units/{id} {
+      allow read: if signed();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signed() && resource.data.responderUid == request.auth.uid);
+    }
+    match /alerts/{id}   { allow read: if signed(); allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if signed(); allow write: if isAdmin(); }
+    match /notes/{id} {
+      allow create: if signed();
+      allow read, update, delete: if signed() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    match /audit/{id} { allow read: if isAdmin(); allow create: if signed(); allow update, delete: if false; }
+  }
+}
